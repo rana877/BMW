@@ -36,9 +36,9 @@ h2 { font-size: clamp(1.9rem, 3.9vw, 3.6rem); }
   font-weight: 600; text-decoration: none; border-radius: 3px; transition: background .2s;
 }
 .btn:hover { background: var(--m-light); }
-.btn--small { padding: 9px 16px; font-size: .9375rem; }
+.btn--small { padding: 9px 16px; font-size: .9375rem; white-space: nowrap; }
 .btn--line { margin-top: 24px; background: #090b0c99; color: var(--ink); border: 1px solid #eef2f380; font: inherit; font-weight: 600; cursor: pointer; }
-.btn--line:hover { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { .btn--line:hover { background: var(--ink); color: var(--ground); } }
 .sound { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -14px -4px 0; padding: 0; background: none; border: 0; color: var(--soft); cursor: pointer; }
 .sound:hover, .sound[aria-pressed="true"] { color: var(--ink); }
 .sound[aria-pressed="false"] .sound__on, .sound[aria-pressed="true"] .sound__off { display: none; }
@@ -130,14 +130,27 @@ h2 { font-size: clamp(1.9rem, 3.9vw, 3.6rem); }
     mask-image: linear-gradient(#0000 5%, #000 20% 84%, #0000); mask-composite: add;
   }
   .scene__stage::after, .scene--street .scene__stage::before { content: none; }
-  .beat--title { top: 12%; }
+  /* the engine button sits under the car, level with the later captions (68% of the screen) */
+  .beat--title { top: 12%; height: 88%; }
+  .beat--title .btn { position: absolute; left: 0; top: calc(56% / .88); margin: 0; }
   .beat--low { top: 68%; bottom: auto; }
   .order { min-height: 88svh; }
   .order__car { inset: 14% 0 auto; height: auto; mask-image: linear-gradient(#0000, #000 16% 80%, #0000); }
 }
 
+/* phone on its side: title stays in the narrow space left of the car, button in the corner below it */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  h1 { font-size: 2.5rem; }
+  .beat--title { top: 19%; height: 81%; }
+  .beat--title p { max-width: 24ch; font-size: 1rem; margin-top: 8px; }
+  .beat--title .btn { position: absolute; left: 0; bottom: 18px; margin: 0; padding: 10px 20px; }
+}
+@media (max-width: 360px) { .nav { gap: 20px; } }
+
 /* reduced motion: plain stacked page with one still per scene */
 .rm .scene__stage { height: auto; padding-bottom: 48px; }
 .rm .scene canvas { position: static; width: 100%; height: auto; aspect-ratio: var(--ratio); transform: none; mask-image: none; }
 .rm .scene__stage::after, .rm .scene--street .scene__stage::before { content: none; }
+.rm .beat--title { height: auto; }
+.rm .beat--title .btn { position: static; margin-top: 24px; }
 .rm .beat { position: static; padding: 24px var(--pad) 0; }
