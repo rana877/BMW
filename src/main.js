@@ -1,7 +1,7 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FrameSequence } from './lib/sequence.js';
+import { FrameLoader, FrameSequence } from './lib/sequence.js';
 import media from './generated/media.json';
 import { ORDER_URL } from './config.js';
 
@@ -28,6 +28,8 @@ for (const el of document.querySelectorAll('[data-scene]')) {
   scenes.push({ id, el, seq: new FrameSequence(id, el.querySelector('canvas')) });
 }
 
+const loader = new FrameLoader(scenes.map((s) => s.seq));
+
 if (reduced) showStills();
 else start();
 
@@ -51,14 +53,11 @@ async function start() {
 
   const hero = scenes[0].seq;
   const bar = document.querySelector('.loader__bar');
+  loader.start();
   hero.onProgress((p) => bar.style.setProperty('--p', p));
-  await Promise.race([hero.load(8), new Promise((r) => setTimeout(r, 12000))]);
+  await Promise.race([hero.ready, new Promise((r) => setTimeout(r, 12000))]);
   root.classList.add('is-ready');
   lenis.start();
-
-  // The rest loads in page order. A scene the visitor is close to jumps the queue (see buildScene).
-  await hero.complete;
-  for (const { seq } of scenes.slice(1)) { seq.load(); await seq.complete; }
 }
 
 function buildScene({ el, seq }) {
@@ -74,6 +73,7 @@ function buildScene({ el, seq }) {
       pin: el.querySelector('.scene__stage'),
       scrub: 0.5,
       invalidateOnRefresh: true,
+      onToggle: (self) => { if (self.isActive) loader.focus(seq); },
     },
   });
 
@@ -88,6 +88,4 @@ function buildScene({ el, seq }) {
     else tl.fromTo(beat, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' }, from);
     if (to < 1) tl.to(beat, { autoAlpha: 0, y: -28, duration: 0.07, ease: 'power2.in' }, to - 0.07);
   }
-
-  ScrollTrigger.create({ trigger: el, start: 'top 300%', once: true, onEnter: () => seq.load() });
 }

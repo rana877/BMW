@@ -24,6 +24,47 @@ function progressiveOrder(count) {
   return { order, firstPass };
 }
 
+/**
+ * One download queue for the whole page, so scenes do not wait for each other:
+ * the scene on screen gets its coarse pass, then every other scene its first frame,
+ * then their coarse passes, and only then the in-between frames.
+ */
+export class FrameLoader {
+  constructor(sequences, concurrency = 24) {
+    this.sequences = sequences;
+    this.concurrency = concurrency;
+    this.active = 0;
+  }
+
+  start() { for (let k = 0; k < this.concurrency; k++) this.pump(); }
+
+  /** Tell the loader which scene the visitor is looking at. */
+  focus(seq) { this.active = this.sequences.indexOf(seq); }
+
+  pick() {
+    let best = null;
+    let bestScore = Infinity;
+    this.sequences.forEach((seq, i) => {
+      if (seq.next >= seq.count) return;
+      const here = i === this.active;
+      const coarse = seq.next < seq.firstPass;
+      let tier;
+      if (here) tier = coarse ? 0 : 3;
+      else if (seq.next === 0) tier = 1;
+      else tier = coarse ? 2 : 4;
+      // scenes ahead come before scenes already passed
+      const distance = i >= this.active ? i - this.active : 50 + this.active - i;
+      const score = tier * 100 + distance;
+      if (score < bestScore) { bestScore = score; best = seq; }
+    });
+    return best;
+  }
+
+  async pump() {
+    for (let seq = this.pick(); seq; seq = this.pick()) await seq.loadNext();
+  }
+}
+
 export class FrameSequence {
   /**
    * @param {string} id               key in media.json (hero, orbit, drive, ...)
@@ -45,7 +86,10 @@ export class FrameSequence {
     this.current = 0;
     this.drawn = -1;
     this.listeners = new Set();
-    this._started = false;
+    this.next = 0;
+    this.settled = 0;
+    /** Resolves when the coarse pass is in. */
+    this.ready = new Promise((resolve) => (this.resolveReady = resolve));
 
     this.resize = this.resize.bind(this);
     new ResizeObserver(this.resize).observe(canvas);
@@ -56,40 +100,23 @@ export class FrameSequence {
   /** Fraction of the first (coarse) pass that has loaded, 0–1. */
   get readyProgress() { return Math.min(1, this.loadedCount / this.firstPass); }
 
-  /** Starts loading (idempotent). Resolves when the coarse pass is in; `this.complete` resolves when every frame is. */
-  load(concurrency = 6) {
-    if (this._started) return this.ready;
-    this._started = true;
-    let resolveReady, resolveComplete;
-    this.ready = new Promise((r) => (resolveReady = r));
-    this.complete = new Promise((r) => (resolveComplete = r));
-
-    let next = 0;
-    let settled = 0;
-    const pump = () => {
-      if (next >= this.order.length) return;
-      const i = this.order[next++];
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = this.base + pad(i) + '.webp';
-      const done = (ok) => {
-        settled++;
-        if (ok) {
-          this.frames[i] = img;
-          this.loaded[i] = 1;
-          this.loadedCount++;
-          // a better frame for the current position may have just arrived
-          if (Math.abs(i - this.current) < Math.abs(this.drawn - this.current) || this.drawn < 0) this.render();
-        }
-        this.listeners.forEach((fn) => fn(this.readyProgress, this));
-        if (settled === this.firstPass) resolveReady();
-        if (settled === this.order.length) { resolveReady(); resolveComplete(); }
-        pump();
-      };
-      img.decode().then(() => done(true), () => done(false));
-    };
-    for (let k = 0; k < concurrency; k++) pump();
-    return this.ready;
+  /** Fetches the next frame in the coarse-to-fine order. */
+  async loadNext() {
+    const i = this.order[this.next++];
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = this.base + pad(i) + '.webp';
+    try {
+      await img.decode();
+      this.frames[i] = img;
+      this.loaded[i] = 1;
+      this.loadedCount++;
+      // a better frame for the current position may have just arrived
+      if (Math.abs(i - this.current) < Math.abs(this.drawn - this.current) || this.drawn < 0) this.render();
+    } catch { /* a missing frame is covered by its nearest neighbour */ }
+    this.settled++;
+    this.listeners.forEach((fn) => fn(this.readyProgress, this));
+    if (this.settled === this.firstPass) this.resolveReady();
   }
 
   /** Loads and draws a single frame, for visitors who prefer reduced motion. */
