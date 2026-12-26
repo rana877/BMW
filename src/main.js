@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FrameLoader, FrameSequence } from './lib/sequence.js';
+import { EngineSound } from './lib/engine.js';
 import media from './generated/media.json';
 import { ORDER_URL } from './config.js';
 
@@ -19,6 +20,25 @@ else {
 const nav = document.querySelector('.nav');
 new IntersectionObserver(([e]) => nav.classList.toggle('is-solid', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' })
   .observe(document.getElementById('remote'));
+
+// Browsers only allow sound after a click, so the visitor starts the engine.
+// It drops to a murmur once the driving scenes are over.
+if (window.AudioContext || window.webkitAudioContext) {
+  const remote = document.getElementById('remote');
+  const engine = new EngineSound(() => (remote.getBoundingClientRect().top < window.innerHeight * 0.5 ? 0.25 : 1));
+  const buttons = document.querySelectorAll('[data-sound]');
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (engine.on) engine.stop();
+      else engine.start();
+      for (const b of buttons) {
+        if ('soundLabel' in b.dataset) b.textContent = engine.on ? 'Stop the engine' : 'Start the engine';
+        else b.setAttribute('aria-pressed', engine.on);
+      }
+    });
+  }
+}
 
 // A scene without footage is taken out, so the page never shows an empty screen.
 const scenes = [];

@@ -37,6 +37,11 @@ h2 { font-size: clamp(1.9rem, 3.9vw, 3.6rem); }
 }
 .btn:hover { background: var(--m-light); }
 .btn--small { padding: 9px 16px; font-size: .9375rem; }
+.btn--line { margin-top: 24px; background: #090b0c99; color: var(--ink); border: 1px solid #eef2f380; font: inherit; font-weight: 600; cursor: pointer; }
+.btn--line:hover { background: var(--ink); color: var(--ground); }
+.sound { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -14px -4px 0; padding: 0; background: none; border: 0; color: var(--soft); cursor: pointer; }
+.sound:hover, .sound[aria-pressed="true"] { color: var(--ink); }
+.sound[aria-pressed="false"] .sound__on, .sound[aria-pressed="true"] .sound__off { display: none; }
 [hidden] { display: none !important; }
 
 /* loader: the three-stripe bar fills with the first frames */

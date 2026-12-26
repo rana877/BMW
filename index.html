@@ -35,6 +35,11 @@
       <a href="#drive">Drive</a>
       <a href="#specs">Specs</a>
     </nav>
+    <button class="sound" type="button" data-sound aria-pressed="false" aria-label="Engine sound" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="sound__on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="sound__off" d="m16 9.5 5 5m0-5-5 5" />
+      </svg>
+    </button>
     <a class="btn btn--small" href="#order">Get yours</a>
   </header>
 
@@ -46,6 +51,7 @@
         <div class="beat beat--title" data-in="0" data-out="0.3">
           <h1>Lights on.</h1>
           <p>The BMW X6 M, at 1:14 scale and under your control.</p>
+          <button class="btn btn--line" type="button" data-sound data-sound-label hidden>Start the engine</button>
         </div>
         <div class="beat beat--low" data-in="0.74" data-out="1">
           <h2>Small scale. Full presence.</h2>
@@ -148,7 +154,7 @@
 
   <footer class="foot">
     <p>Model car made by Rastar. BMW and X6 M are trademarks of BMW AG. This site is not run by or affiliated with BMW AG or Rastar.</p>
-    <p>Film scenes on this page are computer generated. The product photo shows the actual car.</p>
+    <p>Film scenes on this page are computer generated. The product photo shows the actual car. The engine sound is a computer-made effect, not a recording of this car.</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>
