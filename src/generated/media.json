@@ -1,0 +1,70 @@
+{
+  "sequences": {
+    "hero": {
+      "path": "/media/seq/hero",
+      "d": {
+        "count": 240,
+        "w": 1280,
+        "h": 720
+      },
+      "m": {
+        "count": 120,
+        "w": 960,
+        "h": 720
+      }
+    },
+    "orbit": {
+      "path": "/media/seq/orbit",
+      "d": {
+        "count": 141,
+        "w": 1280,
+        "h": 720
+      },
+      "m": {
+        "count": 71,
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "drive": {
+      "path": "/media/seq/drive",
+      "d": {
+        "count": 240,
+        "w": 1280,
+        "h": 720
+      },
+      "m": {
+        "count": 120,
+        "w": 960,
+        "h": 720
+      }
+    },
+    "detail": {
+      "path": "/media/seq/detail",
+      "d": {
+        "count": 240,
+        "w": 1280,
+        "h": 720
+      },
+      "m": {
+        "count": 120,
+        "w": 720,
+        "h": 720,
+        "cropX": 0.21875
+      }
+    },
+    "exploded": {
+      "path": "/media/seq/exploded",
+      "d": {
+        "count": 151,
+        "w": 1280,
+        "h": 720
+      },
+      "m": {
+        "count": 76,
+        "w": 960,
+        "h": 720
+      }
+    }
+  }
+}
